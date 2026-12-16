@@ -8,7 +8,7 @@ We propose to separate the testing suite in 4 distinct, and composable, layers:
 1. Structural properties : *Index spaces, occupied coordinates, pattern construction, structural relationships between operands.*
 2. Numerical properties : *Scalar types, value assignment, explicit zeros, cancellation, conditioning and numerical range.*
 3. Storage representation : *CSR, CSC, COO, index and offset types, sorting, index bases, capacity and duplicates where permitted.*
-4. Operation and validation : *Kernel invocation, API semantics, expected results, validation criteria, error conditions and execution phases.*
+4. Operation and validation: *Operation selection, supported API variants and execution sequences, stage contracts, expected results, validation criteria, and error conditions.*
 
 Cross-layer constraints applies, and between each layers a filter has to prevent incompatible, and non-representative, combinations.
 
@@ -17,6 +17,9 @@ Cross-layer constraints applies, and between each layers a filter has to prevent
 
 # Orientation
 1. [Framework for structural coverage](framework_structural_coverage.md)
+2. ...
+3. ...
+4. [Operation and validation](operation_and_validation.md)
 
 
 
