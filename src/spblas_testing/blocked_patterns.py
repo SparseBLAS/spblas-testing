@@ -26,24 +26,24 @@ def dense_block_pattern(
     return pattern
 
 
-def positioned_block_pattern(
-    N: int, b: int, position: BlockPosition = "center"
-) -> np.ndarray:
-    """Place a b × b block in an N × N matrix.
-
-    Each axis uses intervals of length b starting at 0, (N - b) // 2,
-    and N - b. The two edge intervals are disjoint.
-    """
+def block_axis_starts(N: int, b: int) -> tuple[int, int, int]:
+    """Return the starts of the low, middle, and high intervals of length b."""
     N, b = index(N), index(b)
     if not 1 <= b <= N // 2:
         raise ValueError("Require 1 <= b <= N // 2.")
 
-    high = N - b
-    middle = high // 2
+    return 0, (N - b) // 2, N - b
+
+
+def positioned_block_pattern(
+    N: int, b: int, position: BlockPosition = "center"
+) -> np.ndarray:
+    """Place a b × b block in an N × N matrix using the shared axis intervals."""
+    low, middle, high = block_axis_starts(N, b)
     starts = {
-        "upper_left": (0, 0),
-        "upper_right": (0, high),
-        "lower_left": (high, 0),
+        "upper_left": (low, low),
+        "upper_right": (low, high),
+        "lower_left": (high, low),
         "lower_right": (high, high),
         "center": (middle, middle),
     }

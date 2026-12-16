@@ -8,7 +8,7 @@ from spblas_testing.blocked_patterns import (
     positioned_block_pattern,
 )
 from spblas_testing.simplicial_patterns import full_column_pattern, full_row_pattern
-from spblas_testing.spgemm import block_experiments, spgemm_explore_case
+from spblas_testing.spgemm import block_experiments, plot_case, spgemm_explore_case
 
 
 class BlockPatternsTest(unittest.TestCase):
@@ -130,6 +130,36 @@ class SymbolicProductTest(unittest.TestCase):
         W = np.zeros(A.shape, dtype=int)
         W[0, 0] = 256
         self.assert_product(spgemm_explore_case(A, B), W)
+
+
+class PlotCaseTest(unittest.TestCase):
+    def test_guides_align_with_internal_cell_edges_in_all_matrix_panels(self):
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        for N, b, expected in [(16, 6, [4.5, 5.5, 9.5, 10.5]), (9, 3, [2.5, 5.5])]:
+            with self.subTest(N=N, b=b):
+                _, _, case, _ = list(block_experiments(N, b))[-1]
+                fig = plot_case(case, block_size=b)
+                try:
+                    matrix_axes = [ax for ax in fig.axes if ax.images]
+                    self.assertEqual(len(matrix_axes), 4)
+                    for ax in matrix_axes:
+                        vertical, horizontal = [], []
+                        for line in ax.lines:
+                            self.assertTrue(line.is_dashed())
+                            x0, x1 = line.get_xdata()
+                            y0, y1 = line.get_ydata()
+                            if x0 == x1:
+                                vertical.append(x0)
+                            elif y0 == y1:
+                                horizontal.append(y0)
+                        self.assertEqual(sorted(vertical), expected)
+                        self.assertEqual(sorted(horizontal), expected)
+                finally:
+                    plt.close(fig)
 
 
 if __name__ == "__main__":

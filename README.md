@@ -21,7 +21,23 @@ Cross-layer constraints applies, and between each layers a filter has to prevent
 3. ...
 4. [Operation and validation](operation_and_validation.md)
 
+## Contributions wanted:
+1. Discussions and validation of the responsability of each layers, critics on the boundaries of the proposed layers, and potential caveat/ommited components.
 
+
+
+# Installation and DevEnv
+
+## Install using uv
+
+[Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the repository root:
+
+```sh
+uv sync --locked
+```
+
+uv uses Python 3.15 (set in `.python-version`) and installs the project and its
+locked dependencies into `.venv`. Use `uv run` to run commands without activating it.
 
 ## Symbolic SpGEMM figures
 
@@ -32,11 +48,9 @@ uv run python -m unittest discover -s tests
 ```
 
 The first command exports SVG and PNG without a display. The default examples
-(`N=16`, `b=6`) are in [`figures/spgemm/`](figures/spgemm/). Each run uses a
-shared integer multiplicity scale from 0 to `b`. If the lower-left/center pair
+(`N=16`, `b=6`) are generated in [`figures/spgemm/`](figures/spgemm/). Each run uses a
+shared integer multiplicity scale from 0 to `b`. Dashed guides mark the same
+block boundaries in every matrix panel. If the lower-left/center pair
 does not overlap at the selected size, its figure still shows the actual
 product and explains why it is not a partial-overlap example. Use `--show` with
 `--output-dir` to both display and export.
-
-# Contributions wanted:
-1. Discussions and validation of the responsability of each layers, critics on the boundaries of the proposed layers, and potential caveat/ommited components.

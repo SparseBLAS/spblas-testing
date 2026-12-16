@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from .blocked_patterns import positioned_block_pattern
+from .blocked_patterns import block_axis_starts, positioned_block_pattern
 
 
 # Bit masks encode exact membership, not inclusive intersections.
@@ -98,8 +98,14 @@ def _plot_regions(ax, regions, colors):
     ax.set_axis_off()
 
 
-def plot_case(case: dict, title: str = "Symbolic SpGEMM", *, multiplicity_limit: int = 0):
-    """Return a five-panel figure, optionally extending the color scale to a shared limit."""
+def plot_case(
+    case: dict,
+    title: str = "Symbolic SpGEMM",
+    *,
+    multiplicity_limit: int = 0,
+    block_size: int | None = None,
+):
+    """Return a five-panel figure with optional block guides and a shared color limit."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap
     from matplotlib.ticker import MaxNLocator
@@ -134,6 +140,21 @@ def plot_case(case: dict, title: str = "Symbolic SpGEMM", *, multiplicity_limit:
     ax.set_title(f"Multiplicity W (total: {W.sum()})")
     ax.xaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
     ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
+
+    if block_size is not None:
+        N = W.shape[0]
+        edges = {
+            edge
+            for start in block_axis_starts(N, block_size)
+            for edge in (start, start + block_size)
+            if 0 < edge < N
+        }
+        style = dict(color="0.52", linewidth=0.7, alpha=0.75, linestyle=(0, (3, 3)))
+        for name in ("A", "B", "C", "W"):
+            for edge in sorted(edges):
+                # Integer indices are cell centers; place each guide between cells.
+                axes[name].axvline(edge - 0.5, **style)
+                axes[name].axhline(edge - 0.5, **style)
     return fig
 
 
@@ -166,7 +187,9 @@ def main() -> None:
         if note is not None:
             print(f"N={args.size}, b={args.block_size}: {note}", file=sys.stderr)
             title += f"\n{note}"
-        fig = plot_case(case, title, multiplicity_limit=args.block_size)
+        fig = plot_case(
+            case, title, multiplicity_limit=args.block_size, block_size=args.block_size
+        )
         if args.output_dir is not None:
             stem = args.output_dir / f"{slug}-N{args.size}-b{args.block_size}"
             fig.savefig(stem.with_suffix(".svg"))
