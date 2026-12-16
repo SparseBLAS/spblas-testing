@@ -1,8 +1,56 @@
-import numpy as np
-
+from operator import index
 from typing import Literal
 
-from simplicial_patterns import singleton_pattern
+import numpy as np
+
+from .simplicial_patterns import singleton_pattern
+
+
+BlockPosition = Literal["upper_left", "upper_right", "lower_left", "lower_right", "center"]
+
+
+def dense_block_pattern(
+    nrows: int, ncols: int, row: int, col: int, height: int, width: int
+) -> np.ndarray:
+    """Occupy [row, row + height) × [col, col + width) in a Boolean matrix."""
+    nrows, ncols, row, col, height, width = map(
+        index, (nrows, ncols, row, col, height, width)
+    )
+    if nrows < 1 or ncols < 1 or height < 1 or width < 1:
+        raise ValueError("Matrix and block dimensions must be positive.")
+    if not (0 <= row <= nrows - height and 0 <= col <= ncols - width):
+        raise ValueError("Block must lie entirely within the matrix.")
+
+    pattern = np.zeros((nrows, ncols), dtype=bool)
+    pattern[row : row + height, col : col + width] = True
+    return pattern
+
+
+def positioned_block_pattern(
+    N: int, b: int, position: BlockPosition = "center"
+) -> np.ndarray:
+    """Place a b × b block in an N × N matrix.
+
+    Each axis uses intervals of length b starting at 0, (N - b) // 2,
+    and N - b. The two edge intervals are disjoint.
+    """
+    N, b = index(N), index(b)
+    if not 1 <= b <= N // 2:
+        raise ValueError("Require 1 <= b <= N // 2.")
+
+    high = N - b
+    middle = high // 2
+    starts = {
+        "upper_left": (0, 0),
+        "upper_right": (0, high),
+        "lower_left": (high, 0),
+        "lower_right": (high, high),
+        "center": (middle, middle),
+    }
+    if position not in starts:
+        raise ValueError(f"Unknown block position: {position!r}.")
+    row, col = starts[position]
+    return dense_block_pattern(N, N, row, col, b, b)
 
 
 def dense_pattern(N: int) -> np.ndarray:
@@ -24,13 +72,7 @@ def dense_pattern(N: int) -> np.ndarray:
 def blocked_singleton_pattern(
     N: int,
     b: int,
-    quadrant: Literal[
-        "upper_left",
-        "upper_right",
-        "lower_left",
-        "lower_right",
-        "center",
-    ] = "center",
+    quadrant: BlockPosition = "center",
 ) -> np.ndarray:
     """Generate a blocked singleton sparse pattern. A single dense block of size (b,b) present in a square matrix of shape (N*b,N*b).
 
@@ -40,7 +82,7 @@ def blocked_singleton_pattern(
         Matrix block-order (square matrix of shape (N*b,N*b))
     b : int
         Block size (dense block of shape (b,b))
-    quadrant : Literal[ &quot;upper_left&quot;, &quot;upper_right&quot;, &quot;lower_left&quot;, &quot;lower_right&quot;, &quot;center&quot;, ], optional
+    quadrant : BlockPosition, optional
         Quadrant in which the dense block is located. The default is "center".
     """
 

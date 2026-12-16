@@ -23,5 +23,20 @@ Cross-layer constraints applies, and between each layers a filter has to prevent
 
 
 
+## Symbolic SpGEMM figures
+
+```sh
+uv run python -m spblas_testing.spgemm --output-dir spgemm-figures
+uv run python -m spblas_testing.spgemm --size 9 --block-size 3 --show
+uv run python -m unittest discover -s tests
+```
+
+The first command exports SVG and PNG without a display. The default examples
+(`N=16`, `b=6`) are in [`figures/spgemm/`](figures/spgemm/). Each run uses a
+shared integer multiplicity scale from 0 to `b`. If the lower-left/center pair
+does not overlap at the selected size, its figure still shows the actual
+product and explains why it is not a partial-overlap example. Use `--show` with
+`--output-dir` to both display and export.
+
 # Contributions wanted:
 1. Discussions and validation of the responsability of each layers, critics on the boundaries of the proposed layers, and potential caveat/ommited components.

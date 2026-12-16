@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "framework_structural_coverage.md",
+                "file": "README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "framework_structural_coverage"
+              "title": "README"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "framework_structural_coverage.md",
+                "file": "README.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -118,7 +118,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "framework_structural_coverage.md",
+                "file": "README.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "framework_structural_coverage.md",
+                "file": "README.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -190,8 +190,27 @@
   },
   "active": "54f15e87dee62e04",
   "lastOpenFiles": [
-    "AGENTS.md",
+    "tests/__pycache__/test_spgemm.cpython-315.pyc",
+    "tests/__pycache__",
+    "tests/test_spgemm.py",
+    "tests",
+    "figures/spgemm/partial-overlap-N16-b6.png",
+    "figures/spgemm/partial-overlap-N16-b6.svg",
+    "figures/spgemm/disjoint-nonempty-N16-b6.png",
+    "figures/spgemm/disjoint-nonempty-N16-b6.svg",
+    "figures/spgemm/disjoint-empty-N16-b6.png",
+    "figures/spgemm/disjoint-empty-N16-b6.svg",
+    "figures/spgemm/identical-N16-b6.png",
+    "figures/spgemm/identical-N16-b6.svg",
+    "figures/spgemm",
+    "figures",
+    "src/spblas_testing/__pycache__/simplicial_patterns.cpython-315.pyc",
+    "src/spblas_testing/__pycache__/blocked_patterns.cpython-315.pyc",
+    "src/spblas_testing/__pycache__/spgemm.cpython-315.pyc",
+    "src/spblas_testing/__pycache__/__init__.cpython-315.pyc",
+    "src/spblas_testing/__pycache__",
     "framework_structural_coverage.md",
+    "AGENTS.md",
     "README.md",
     "operation_and_validation.md"
   ]
