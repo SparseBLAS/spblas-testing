@@ -1,58 +1,93 @@
 # Framework for Structural Coverage
 
-## Structural Properties
+# 1. Structural taxonomy
+*In this section we introduce how we describe a sparsity pattern and how we categorize them alongside several dimensions.*
 
-### Sparsity pattern
+**Definition:** *Sparsity pattern* $\mathcal{P}$
+Given $I \in \mathbb{Z}^{+^{m}}$ and $J \in \mathbb{Z}^{+^{m}}$, the sparsity pattern $\mathcal{P}$ is defined as:
+$$
+P \subseteq I \times J
+$$
 
-Definition:
-Given $I \in \matcal{N}^{m}$ and $J \in \matcal{N}^{n}$, the sparsity pattern $\matcal{P}$ is defined as:
-\[
-P \ineq I \times J
-\]
-
-Equivalently we can use its boolean representation:
-\[
+We also define its boolean representation:
+$$
 P\in\{0,1\}^{m\times n},
 \qquad
 P_{ij}=\mathbf 1_{(i,j)\in\mathcal P}.
-\]
-
-We will use the following 3 fundamental structural componenets throughout the rest of this document:
-- The row index space $I$
+$$
+Throughout the rest of this document, we will refer to $I$, $J$, and $\mathcal{P}$ as:
+- The row index space: $I$
 - The column index space $J$
-- The set of occupied coordinates, or *pattern*, $P$
+- The set of occupied coordinates, or *sparsity pattern*: $\mathcal{P}$
 
-  Note: An occupied coordinate doesn't need to contain a numerical nonzero value. Explicit zeros can be represented and belong to layer 3, their coordinates belong to layer 1.
 
-### Index space
-We propose a semantic distinction between two types of sparsity patterns given their respective index spaces.
+**Notes:** 
+  - An occupied coordinate doesn't need to contain a numerical nonzero value. Explicit zeros can be represented and belong to layer 3, their coordinates belong to layer 1.
 
-1. Distinc index space
-$P \ineq U \times V$
 
-The rows and columns index of the patterns that belong to this category does not represent the same set of entities (e.g. a rectangular selection or restriction/prolongation pattern connecting different domains).
-The patterns that belong to this categorie admits a bipartie graph representation.
+The following table present an initial taxonomy of the structural patterns:
 
-2. Shared index space
-$P /ineq V \ times V$
+| Axes                    | Roles in the taxonomy                                                          |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| Index space             | Distinguish shared and distinct domains                                        |
+| Representative patterns | Sparsity patterns representative of typical SpBLAS applications and exercising |
 
-The rows and columns index of the patterns that belong to this category represent the same set of entities (e.g. a tridiagonal system connecting degrees of freedom within the same domains).
-The patterns that belong to this category admits, on top the a bipartite graph representation, an adjency graph representation.
+Each case derived from a combination of the characterized structural patterns present differents structural properties. Some of these properties are presented in the following table:
 
-#### Examples
+| Properties          | Description                                      |
+| ------------------- | ------------------------------------------------ |
+| Structural symmetry |                                                  |
+| Degree distribution |                                                  |
+| Diagonal structure  | Wether diagonal elements are presents, can be:   |
 
-| Pattern | Index space | Typical interpretation |
---------------------------------------------------
-| Tridiagonal | Shared | Local coupling within a domain |
-| Arrowhead | Shared | Global coupling through a hub |
-| Diagonal | Shared | Independent degrees of freedom |
-| Permutation | Distinc | Bijective index mapping |
-| Rectangular selection | Distinc | Selection or embedding between index spaces|
-| Restriction/Prolongation | Distinc | Mapping between discretization levels |
 
+In the following subsections we discuss each individual axes.
+
+## Index space
+We propose a semantic distinction between sparsity patterns given their respective index spaces.
+
+**Distinct index space $\mathcal{P} \subseteq U \times V$:**
+Under a distinct index space, the rows and columns of the pattern do not represent the same set of entities.
+The patterns that belong to this category admits a bipartie graph representation.
+
+Examples:
+- Restriction/prolongation patterns representing mappings between discretization levels
+- Rectangular selection (or embedding) patterns
+
+**Shared index space $\mathcal{P} \subseteq V \times V$:**
+Under a shared index space, the rows and columns of the pattern represent the same set of entities.
+The patterns that belong to this category admits, on top of a bipartite graph, an adjency graph representation.
+
+Examples:
+- A tridiagonal system connecting degrees of freedom within the same domain
+- A diagonal system representing independent degrees of freedom of a same domain
+
+**Notes:**
+  - The cardinality alone of $I$ and $J$ does not prescribe whether their index space are distinct or shared. A square pattern can represent the map between two equally sized domains.
+
+
+# 2. Pattern constructions
+*This subsection describes how we generate examples with the properties we want.*
+
+
+# 3. Pattern interactions
+*Typical SpBLAS operations can involves several operands whose sparsity pattern can differ. This section describe what changes when we consider the interactions between these operands.*
+
+
+# 4. Operation compatibility and case selection
+*Described cases are not necessarily applicable to all operations, this section describes the admissible configurations and what each selected case exercise.*
+
+
+
+
+
+
+
+# Below is DRAFT
 
 ### Multidimensional taxonomy
 Each patterns can be categorized alongside the following proposed axis, with associated properties:
+
 
 Axis	| Example properties
 Dimensions	| Square, tall, wide, zero extent
@@ -65,7 +100,6 @@ Geometric structure |	Banded, arrowhead, stencil, checkerboard
 Mapping properties |	Permutation, injection, selection, many-to-one
 Granularity |	Entrywise, uniformly blocked, heterogeneously blocked
 Index ordering |	Natural, reversed, permuted, interleaved
-
 
 ### Operation compatibility
 Operation compatibility with the prescribed pattern is a function of different constraints which depends on the specific operation.
