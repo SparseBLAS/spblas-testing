@@ -1,9 +1,25 @@
-# Framework for Structural Coverage
+# Layer 1 - Structural properties
+The first layer of the testing suite aims to exercise traversal correctness of the operand's and results patterns as well as performances culprits related to patterns properties.
 
-# 1. Structural taxonomy
-*In this section we introduce how we describe a sparsity pattern and how we categorize them alongside several dimensions.*
+Structural covering is achieved through 2 separated generators:
+- **quasi-exhaustive patterns generator:** create all possible patterns combinations with sizes: $(1*1)$, $(2*1)$, $(2*1)^T$, $(2*2)$, $(3*1)$, $(3*1)^T$, $(3*2)$, $(3*2)^T$, $(3*3)$. Remove duplicated structural pairs (hence *quasi-*).
+- **scallable realistic presets:** a set of realistic pattern generators curated from typical sparse matrices arising from scientific computing. These patterns are generated through presets of *patterns parameter* of the *generic patterns generators*.
 
-**Definition:** *Sparsity pattern* $\mathcal{P}$
+The quasi-exhaustive patterns generator aims to exercise strict indexing correctness through all possible pattern cases (and their combinations).
+These test cases are non-scallable and do not exercise performance related issues that can arise from certain structural properties of large sparse matrices (e.g. large degree imbalance, dense local cluster).
+
+To exercice implementation 
+
+
+
+Generic patterns generators:
+
+Patterns parameters:
+
+Patterns properties:
+
+# Definitions
+**Sparsity pattern $\mathcal{P}$**
 Given $I \in \mathbb{Z}^{+^{m}}$ and $J \in \mathbb{Z}^{+^{m}}$, the sparsity pattern $\mathcal{P}$ is defined as:
 $$
 P \subseteq I \times J
@@ -20,9 +36,123 @@ Throughout the rest of this document, we will refer to $I$, $J$, and $\mathcal{P
 - The column index space $J$
 - The set of occupied coordinates, or *sparsity pattern*: $\mathcal{P}$
 
+**Structural non-zeros**
+A structural non-zero is represented by a non-zero index pair $(i,j)$ in $\mathcal{P}$.
 
-**Notes:** 
-  - An occupied coordinate doesn't need to contain a numerical nonzero value. Explicit zeros can be represented and belong to layer 3, their coordinates belong to layer 1.
+Notes: 
+  - A structural non-zeros doesn't need to contain a numericaly nonzero value. Explicit zeros can be exercised and belong to layer 2, their coordinates belong to layer 1.
+
+
+
+# Generators
+
+## quasi-exhaustive patterns generator
+
+| Parameters                          | Description                                  |
+| ----------------------------------- | -------------------------------------------- |
+| $N$                                 | Number of rows in $A$                        |
+| $M$                                 | Number of cols in $A$ (resp. rows in $B$)     |
+| $K$                                 | Number of cols in $B$                        |
+| $N_{elem}^{A}=N*M$                   | Number of elements in $A$                   |
+| $N_{elem}^{B}=M*K$                   | Number of elements in $B$                   |
+| $N_{comb}^{A}=2^{N_{elem}^{A}}$       | Number of possible sparsity patterns in $A$ |
+| $N_{comb}^{B}=2^{N_{elem}^{B}}$       | Number of possible sparsity patterns in $B$ |
+| $N_{comb}=N_{comb}^{A}*N_{comb}^{B}$  | Number of joint sparsity pattern combinations |
+
+#### BLAS1
+
+| $x$     | $y$     | $N_{comb}^{x}$ | $N_{comb}$ |
+| ------- | ------- | -------------- | ---------- |
+| $(1*1)$ | $(1*1)$ | $2^1=2$        | $2^2=4$    |
+| $(2*1)$ | $(2*1)$ | $2^2=4$        | $2^4=16$   |
+| $(3*1)$ | $(3*1)$ | $2^3=8$        | $2^6=64$   |
+
+$$
+N_{comb}^{total} = 4+16+64 = 84
+$$
+
+#### BLAS2
+
+| $A$     | $x$     | $N_{comb}^{A}$ | $N_{comb}$  |
+| ------- | ------- | -------------- | ----------- |
+| $(1*1)$ | $(1*1)$ | $2^1=2$        | $2^2=4$     |
+| $(1*2)$ | $(2*1)$ | $2^2=4$        | $2^4=16$    |
+| $(1*3)$ | $(3*1)$ | $2^3=8$        | $2^6=64$    |
+| $(2*1)$ | $(1*1)$ | $2^2=4$        | $2^3=8$     |
+| $(2*2)$ | $(2*1)$ | $2^4=16$       | $2^6=64$    |
+| $(2*3)$ | $(3*1)$ | $2^6=64$       | $2^9=512$   |
+| $(3*1)$ | $(1*1)$ | $2^3=8$        | $2^4=16$    |
+| $(3*2)$ | $(2*1)$ | $2^6=64$       | $2^8=256$   |
+| $(3*3)$ | $(3*1)$ | $2^9=512$      | $2^{12}=4096$ |
+
+Considering only the sparsity patterns of $A$:
+$$
+N_{comb}^{A,total}
+= 2+4+8+4+16+64+8+64+512
+= 682
+$$
+
+Considering the joint sparsity patterns of $A$ and $x$:
+$$
+N_{comb}^{total}
+= 4+16+64+8+64+512+16+256+4096
+= 5036
+$$
+
+#### BLAS3
+
+| $A$     | $B$     | $N_{comb}$       |
+| ------- | ------- | ---------------- |
+| $(1*1)$ | $(1*1)$ | $2^2=4$          |
+|         | $(1*2)$ | $2^3=8$          |
+|         | $(1*3)$ | $2^4=16$         |
+| $(1*2)$ | $(2*1)$ | $2^4=16$         |
+|         | $(2*2)$ | $2^6=64$         |
+|         | $(2*3)$ | $2^8=256$        |
+| $(1*3)$ | $(3*1)$ | $2^6=64$         |
+|         | $(3*2)$ | $2^9=512$        |
+|         | $(3*3)$ | $2^{12}=4096$    |
+| $(2*1)$ | $(1*1)$ | $2^3=8$          |
+|         | $(1*2)$ | $2^4=16$         |
+|         | $(1*3)$ | $2^5=32$         |
+| $(2*2)$ | $(2*1)$ | $2^6=64$         |
+|         | $(2*2)$ | $2^8=256$        |
+|         | $(2*3)$ | $2^{10}=1024$    |
+| $(2*3)$ | $(3*1)$ | $2^9=512$        |
+|         | $(3*2)$ | $2^{12}=4096$    |
+|         | $(3*3)$ | $2^{15}=32768$   |
+| $(3*1)$ | $(1*1)$ | $2^4=16$         |
+|         | $(1*2)$ | $2^5=32$         |
+|         | $(1*3)$ | $2^6=64$         |
+| $(3*2)$ | $(2*1)$ | $2^8=256$        |
+|         | $(2*2)$ | $2^{10}=1024$    |
+|         | $(2*3)$ | $2^{12}=4096$    |
+| $(3*3)$ | $(3*1)$ | $2^{12}=4096$    |
+|         | $(3*2)$ | $2^{15}=32768$   |
+|         | $(3*3)$ | $2^{18}=262144$  |
+$$
+N_{comb}^{total}
+= \sum_{N=1}^{3}\sum_{M=1}^{3}\sum_{K=1}^{3}
+2^{NM+MK}
+= 348308
+$$
+#### Generalization to dimension $D$
+| Level | Shape combinations | Sparsity pattern combinations              |
+| ----- | ------------------ | ------------------------------------------ |
+| BLAS1 | \(D\)              | $\displaystyle\sum_{M=1}^{D}2^{2M}$        |
+| BLAS2 | \(D^2\)            | $\displaystyle\sum_{N,M=1}^{D}2^{NM+M}$    |
+| BLAS3 | \(D^3\)            | $\displaystyle\sum_{N,M,K=1}^{D}2^{NM+MK}$ |
+
+
+## scallable realistic presets
+In this section we first present the different patterns parameter that ...
+
+We present in this subsection a catalogue of realistic sparse matrices in the form of...
+
+
+TODO:
+- synthetic generators
+- 2D,3D fem-types generators
 
 
 The following table present an initial taxonomy of the structural patterns:
@@ -34,14 +164,8 @@ The following table present an initial taxonomy of the structural patterns:
 
 Each case derived from a combination of the characterized structural patterns present differents structural properties. Some of these properties are presented in the following table:
 
-| Properties          | Description                                      |
-| ------------------- | ------------------------------------------------ |
-| Structural symmetry |                                                  |
-| Degree distribution |                                                  |
-| Diagonal structure  | Wether diagonal elements are presents, can be:   |
 
 
-In the following subsections we discuss each individual axes.
 
 ## Index space
 We propose a semantic distinction between sparsity patterns given their respective index spaces.
@@ -84,6 +208,15 @@ Examples:
 
 
 # Below is DRAFT
+
+
+| Properties          | Description                                      |
+| ------------------- | ------------------------------------------------ |
+| Structural symmetry |                                                  |
+| Degree distribution |                                                  |
+| Diagonal structure  | Wether diagonal elements are presents, can be:   |
+
+
 
 ### Multidimensional taxonomy
 Each patterns can be categorized alongside the following proposed axis, with associated properties:
