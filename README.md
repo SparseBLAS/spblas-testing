@@ -17,10 +17,10 @@ Cross-layer constraints applies, and between each layers a filter prevent incomp
 
 ## Orientation
 The different layers are discussed in their respective documents:
-1. [Structural properties](01_structural_properties.md)
-2. [Numerical properties](02_numerical_properties.md)
-3. [Storage representation](03_storage_representation.md)
-4. [Operation and validation](04_operation_and_validation.md)
+1. [Structural properties](docs/01_structural_properties.md)
+2. [Numerical properties](docs/02_numerical_properties.md)
+3. [Storage representation](docs/03_storage_representation.md)
+4. [Operation and validation](docs/04_operation_and_validation.md)
 
 ## Types of raised errors
 

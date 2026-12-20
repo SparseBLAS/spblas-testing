@@ -10,8 +10,6 @@ These test cases are non-scallable and do not exercise performance related issue
 
 To exercice implementation 
 
-
-
 Generic patterns generators:
 
 Patterns parameters:
@@ -19,7 +17,8 @@ Patterns parameters:
 Patterns properties:
 
 # Definitions
-**Sparsity pattern $\mathcal{P}$**
+***
+## Sparsity pattern $\mathcal{P}$
 Given $I \in \mathbb{Z}^{+^{m}}$ and $J \in \mathbb{Z}^{+^{m}}$, the sparsity pattern $\mathcal{P}$ is defined as:
 $$
 P \subseteq I \times J
@@ -35,29 +34,47 @@ Throughout the rest of this document, we will refer to $I$, $J$, and $\mathcal{P
 - The row index space: $I$
 - The column index space $J$
 - The set of occupied coordinates, or *sparsity pattern*: $\mathcal{P}$
-
-**Structural non-zeros**
+## Structural non-zeros
 A structural non-zero is represented by a non-zero index pair $(i,j)$ in $\mathcal{P}$.
 
 Notes: 
   - A structural non-zeros doesn't need to contain a numericaly nonzero value. Explicit zeros can be exercised and belong to layer 2, their coordinates belong to layer 1.
+## Index spaces
+### Distinct index space $\mathcal{P} \subseteq U \times V$
+Under a distinct index space, the rows and columns of the pattern do not represent the same set of entities.
+The patterns that belong to this category admits a bipartie graph representation.
 
+Examples:
+- Restriction/prolongation patterns representing mappings between discretization levels
+- Rectangular selection (or embedding) patterns
 
+## Shared index space $\mathcal{P} \subseteq V \times V$:
+Under a shared index space, the rows and columns of the pattern represent the same set of entities.
+The patterns that belong to this category admits, on top of a bipartite graph, an adjency graph representation.
+
+Examples:
+- A tridiagonal system connecting degrees of freedom within the same domain
+- A diagonal system representing independent degrees of freedom of a same domain
+
+**Notes:**
+  - The cardinality alone of $I$ and $J$ does not prescribe whether their index space are distinct or shared. A square pattern can represent the map between two equally sized domains.
 
 # Generators
-
+***
 ## quasi-exhaustive patterns generator
 
-| Parameters                          | Description                                  |
-| ----------------------------------- | -------------------------------------------- |
-| $N$                                 | Number of rows in $A$                        |
-| $M$                                 | Number of cols in $A$ (resp. rows in $B$)     |
-| $K$                                 | Number of cols in $B$                        |
-| $N_{elem}^{A}=N*M$                   | Number of elements in $A$                   |
-| $N_{elem}^{B}=M*K$                   | Number of elements in $B$                   |
-| $N_{comb}^{A}=2^{N_{elem}^{A}}$       | Number of possible sparsity patterns in $A$ |
-| $N_{comb}^{B}=2^{N_{elem}^{B}}$       | Number of possible sparsity patterns in $B$ |
-| $N_{comb}=N_{comb}^{A}*N_{comb}^{B}$  | Number of joint sparsity pattern combinations |
+### exhaustive patterns generator
+
+| Parameters                           | Description                                   |
+| ------------------------------------ | --------------------------------------------- |
+| $N$                                  | Number of rows in $A$                         |
+| $M$                                  | Number of cols in $A$ (resp. rows in $B$)     |
+| $K$                                  | Number of cols in $B$                         |
+| $N_{elem}^{A}=N*M$                   | Number of elements in $A$                     |
+| $N_{elem}^{B}=M*K$                   | Number of elements in $B$                     |
+| $N_{comb}^{A}=2^{N_{elem}^{A}}$      | Number of possible sparsity patterns in $A$   |
+| $N_{comb}^{B}=2^{N_{elem}^{B}}$      | Number of possible sparsity patterns in $B$   |
+| $N_{comb}=N_{comb}^{A}*N_{comb}^{B}$ | Number of joint sparsity pattern combinations |
 
 #### BLAS1
 
@@ -143,51 +160,42 @@ $$
 | BLAS2 | \(D^2\)            | $\displaystyle\sum_{N,M=1}^{D}2^{NM+M}$    |
 | BLAS3 | \(D^3\)            | $\displaystyle\sum_{N,M,K=1}^{D}2^{NM+MK}$ |
 
+### quasi-exhaustive patterns generator
+
 
 ## scallable realistic presets
 In this section we first present the different patterns parameter that ...
 
 We present in this subsection a catalogue of realistic sparse matrices in the form of...
 
+### Shared index spaces
 
-TODO:
-- synthetic generators
-- 2D,3D fem-types generators
+#### Synthetic presets
+
+banded, tridiagonal, arrowhead
+
+#### Domain-driven presets
+
+2D,3D fem-types generators
+
+### Distinct index spaces
+
+#### Synthetic presets
+#### Domain-driven presets
+prolongation matrices, permutation matrices (special case nested dissection of a banded matrix?)
 
 
-The following table present an initial taxonomy of the structural patterns:
-
-| Axes                    | Roles in the taxonomy                                                          |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| Index space             | Distinguish shared and distinct domains                                        |
-| Representative patterns | Sparsity patterns representative of typical SpBLAS applications and exercising |
-
-Each case derived from a combination of the characterized structural patterns present differents structural properties. Some of these properties are presented in the following table:
 
 
 
 
-## Index space
-We propose a semantic distinction between sparsity patterns given their respective index spaces.
 
-**Distinct index space $\mathcal{P} \subseteq U \times V$:**
-Under a distinct index space, the rows and columns of the pattern do not represent the same set of entities.
-The patterns that belong to this category admits a bipartie graph representation.
 
-Examples:
-- Restriction/prolongation patterns representing mappings between discretization levels
-- Rectangular selection (or embedding) patterns
 
-**Shared index space $\mathcal{P} \subseteq V \times V$:**
-Under a shared index space, the rows and columns of the pattern represent the same set of entities.
-The patterns that belong to this category admits, on top of a bipartite graph, an adjency graph representation.
 
-Examples:
-- A tridiagonal system connecting degrees of freedom within the same domain
-- A diagonal system representing independent degrees of freedom of a same domain
 
-**Notes:**
-  - The cardinality alone of $I$ and $J$ does not prescribe whether their index space are distinct or shared. A square pattern can represent the map between two equally sized domains.
+
+# Below is DRAFT
 
 
 # 2. Pattern constructions
@@ -201,13 +209,6 @@ Examples:
 # 4. Operation compatibility and case selection
 *Described cases are not necessarily applicable to all operations, this section describes the admissible configurations and what each selected case exercise.*
 
-
-
-
-
-
-
-# Below is DRAFT
 
 
 | Properties          | Description                                      |
